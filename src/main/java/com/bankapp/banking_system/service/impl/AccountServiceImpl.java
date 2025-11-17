@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal; // Import quan trọng
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,11 +29,10 @@ public class AccountServiceImpl implements AccountService {
     @Transactional
     public AccountResponse createAccount(String username, CreateAccountRequest request) {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy User"));
 
         Account acc = accountMapper.toEntity(request);
 
-        // Sửa lỗi: Thay 0.0 (Double) bằng BigDecimal.ZERO
         if (acc.getBalance() == null) {
             acc.setBalance(BigDecimal.ZERO);
         }
@@ -48,14 +47,14 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountResponse getByAccountNumber(String accountNumber) {
         Account acc = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
         return accountMapper.toResponse(acc);
     }
 
     @Override
     public List<AccountResponse> getAccountsForUser(String username) {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy User"));
         return accountRepository.findByUser(user)
                 .stream()
                 .map(accountMapper::toResponse)

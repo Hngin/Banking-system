@@ -12,6 +12,6 @@ public class CreateAccountRequest {
     private String accountNumber;
 
     @NotNull
-    @DecimalMin(value = "0.0", inclusive = true, message = "Số dư ban đầu không âm")
+    @DecimalMin(value = "0.0", inclusive = true, message = "Số dư ban đầu không âmecho \"# Banking-system\" >> README.md ")
     private BigDecimal initialBalance;
 }
