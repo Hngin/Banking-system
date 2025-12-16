@@ -39,8 +39,8 @@ springdoc:
 
 # JWT Configuration
 jwt:
-  secret: your-256-bit-secret-key-change-this-in-production-environment-very-important
-  expiration: 86400000 # 24 hours
+  secret: banking-system-jwt-secret-9f3a7c1e2b4d6a8c0e5f7a9b1c3d5e7f
+  expiration: 86400000
 
 # Logging
 logging:

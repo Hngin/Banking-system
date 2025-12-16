@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal; // THÊM IMPORT
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,18 +33,17 @@ public class TransactionServiceImpl implements TransactionService {
     @Transactional
     public TransactionResponse deposit(DepositRequest request, String performedBy) {
         Account acc = accountRepository.findByAccountNumber(request.getAccountNumber())
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
         if (!"ACTIVE".equalsIgnoreCase(acc.getStatus())) {
-            throw new InvalidTransactionException("Account not active");
+            throw new InvalidTransactionException("Tài khoản chưa kích họat");
         }
-        // Sử dụng .add() an toàn
         acc.setBalance(acc.getBalance().add(request.getAmount()));
         accountRepository.save(acc);
 
         Transaction t = Transaction.builder()
                 .type("DEPOSIT")
                 .amount(request.getAmount())
-                .description("Deposit by " + performedBy)
+                .description("Gửi tiền bởi " + performedBy)
                 .toAccount(acc.getAccountNumber())
                 .fromAccount(null)
                 .createdAt(LocalDateTime.now())
@@ -57,22 +56,20 @@ public class TransactionServiceImpl implements TransactionService {
     @Transactional
     public TransactionResponse withdraw(WithdrawRequest request, String performedBy) {
         Account acc = accountRepository.findByAccountNumber(request.getAccountNumber())
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
         if (!"ACTIVE".equalsIgnoreCase(acc.getStatus())) {
-            throw new InvalidTransactionException("Account not active");
+            throw new InvalidTransactionException("Tài khoản chưa kích họat");
         }
-        // Sử dụng .compareTo() để so sánh BigDecimal
         if (acc.getBalance().compareTo(request.getAmount()) < 0) {
-            throw new InvalidTransactionException("Insufficient balance");
+            throw new InvalidTransactionException("số dư không đủ");
         }
-        // Sử dụng .subtract() an toàn
         acc.setBalance(acc.getBalance().subtract(request.getAmount()));
         accountRepository.save(acc);
 
         Transaction t = Transaction.builder()
                 .type("WITHDRAW")
                 .amount(request.getAmount())
-                .description("Withdraw by " + performedBy)
+                .description("Rút tiền bởi " + performedBy)
                 .fromAccount(acc.getAccountNumber())
                 .toAccount(null)
                 .createdAt(LocalDateTime.now())
@@ -85,22 +82,20 @@ public class TransactionServiceImpl implements TransactionService {
     @Transactional
     public TransactionResponse transfer(TransferRequest request, String performedBy) {
         if (request.getFromAccount().equals(request.getToAccount())) {
-            throw new InvalidTransactionException("fromAccount and toAccount must be different");
+            throw new InvalidTransactionException("Tài khoản nhận và tài khoản chuyển phải khác nhau");
         }
         Account from = accountRepository.findByAccountNumber(request.getFromAccount())
-                .orElseThrow(() -> new ResourceNotFoundException("From account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không thấy tài khoản gửi"));
         Account to = accountRepository.findByAccountNumber(request.getToAccount())
-                .orElseThrow(() -> new ResourceNotFoundException("To account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không thấy tài khoản nhận"));
 
         if (!"ACTIVE".equalsIgnoreCase(from.getStatus()) || !"ACTIVE".equalsIgnoreCase(to.getStatus())) {
-            throw new InvalidTransactionException("One of accounts not active");
+            throw new InvalidTransactionException("Một trong các tài khoản không hoạt động");
         }
-        // Sử dụng .compareTo() để so sánh BigDecimal
         if (from.getBalance().compareTo(request.getAmount()) < 0) {
-            throw new InvalidTransactionException("Insufficient balance in from account");
+            throw new InvalidTransactionException("Số dư trong tài khoản không đủ.");
         }
 
-        // Sử dụng .subtract() và .add() an toàn
         from.setBalance(from.getBalance().subtract(request.getAmount()));
         to.setBalance(to.getBalance().add(request.getAmount()));
         accountRepository.save(from);
@@ -109,7 +104,7 @@ public class TransactionServiceImpl implements TransactionService {
         Transaction t = Transaction.builder()
                 .type("TRANSFER")
                 .amount(request.getAmount())
-                .description("Transfer by " + performedBy)
+                .description("chuyển khoản bởi " + performedBy)
                 .fromAccount(from.getAccountNumber())
                 .toAccount(to.getAccountNumber())
                 .createdAt(LocalDateTime.now())

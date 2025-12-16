@@ -23,7 +23,7 @@ public class Account {
     private BigDecimal balance;
 
     @Column(name = "status", nullable = false)
-    private String status; // ACTIVE, INACTIVE, CLOSED
+    private String status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)

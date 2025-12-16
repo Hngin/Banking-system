@@ -18,9 +18,8 @@ public class Transaction {
     private Long id;
 
     @Column(name = "type", nullable = false)
-    private String type; // DEPOSIT, WITHDRAW, TRANSFER
+    private String type;
 
-    // Đã sửa từ Double sang BigDecimal
     @Column(name = "amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal amount;
 
