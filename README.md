@@ -116,7 +116,7 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/banking-system.git
+git clone https://github.com/Hngin/banking-system.git
 ```
 
 ### 2. Navigate to the Project Folder
